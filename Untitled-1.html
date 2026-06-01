@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel de Estudos Simples</title>
+    <style>
+        /* Estilo básico e direto */
+        body {
+            background-color: #121214;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background-color: #202024;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        h1 { color: #00adb5; margin-bottom: 20px; }
+        
+        /* Relógio */
+        .relogio {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #00adb5;
+            margin-bottom: 5px;
+        }
+        .data {
+            font-size: 1.2rem;
+            color: #8d8d99;
+            margin-bottom: 25px;
+        }
+
+        /* Pomodoro */
+        .pomodoro {
+            background: #121214;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        .timer-display { font-size: 2.5rem; font-weight: bold; margin-bottom: 10px; }
+        
+        /* Botões Gerais */
+        button {
+            background-color: #00adb5;
+            color: #fff;
+            border: none;
+            padding: 10px 15px;
+            margin: 5px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background-color: #008c9e; }
+        .btn-parar { background-color: #aa2222; }
+        .btn-parar:hover { background-color: #881111; }
+
+        /* Lista de Tarefas */
+        .tarefas { text-align: left; margin-top: 20px; }
+        .input-box { display: flex; gap: 10px; margin-bottom: 15px; }
+        input { flex: 1; padding: 10px; border-radius: 5px; border: 1px solid #323238; background: #121214; color: #fff; }
+        ul { list-style: none; padding: 0; }
+        li { background: #323238; padding: 10px; margin-bottom: 8px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; }
+        .btn-deletar { background: #aa2222; padding: 3px 8px; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Painel de Foco</h1>
+
+        <!-- RELÓGIO -->
+        <div class="relogio" id="txt-relogio">00:00:00</div>
+        <div class="data" id="txt-data">Carregando data...</div>
+
+        <!-- POMODORO -->
+        <div class="pomodoro">
+            <h3>⏱️ Timer de Foco (25 Min)</h3>
+            <div class="timer-display" id="txt-timer">25:00</div>
+            <button onclick="iniciarCronometro()">Iniciar</button>
+            <button onclick="pausarCronometro()">Pausar</button>
+            <button class="btn-parar" onclick="resetarCronometro()">Resetar</button>
+        </div>
+
+        <!-- TAREFAS -->
+        <div class="tarefas">
+            <h3>✅ Minhas Tarefas</h3>
+            <div class="input-box">
+                <input type="text" id="campo-tarefa" placeholder="Digite uma nova tarefa...">
+                <button onclick="adicionarTarefa()">+</button>
+            </div>
+            <ul id="lista-tarefas"></ul>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. SCRIPT DO RELÓGIO NATIVO ---
+        function mostrarHora() {
+            const agora = new Date();
+            
+            // Força o formato de hora padrão
+            let h = agora.getHours().toString().padStart(2, '0');
+            let m = agora.getMinutes().toString().padStart(2, '0');
+            let s = ago = agora.getSeconds().toString().padStart(2, '0');
+            document.getElementById('txt-relogio').textContent = h + ':' + m + ':' + s;
+
+            // Mostra a data de forma simples
+            let dia = agora.getDate();
+            let meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+            let mes = meses[agora.getMonth()];
+            let ano = agora.getFullYear();
+            document.getElementById('txt-data').textContent = dia + " de " + mes + " de " + ano;
+        }
+        // Atualiza o relógio a cada 1 segundo
+        setInterval(mostrarHora, 1000);
+        mostrarHora();
+
+
+        // --- 2. SCRIPT DO POMODORO SEGURO ---
+        let intervaloPomodoro;
+        let tempoRestante = 25 * 60; // 25 minutos transformados em segundos
+        let rodando = false;
+
+        function atualizarDisplayTimer() {
+            let minutos = Math.floor(tempoRestante / 60).toString().padStart(2, '0');
+            let segundos = (tempoRestante % 60).toString().padStart(2, '0');
+            document.getElementById('txt-timer').textContent = minutos + ':' + segundos;
+        }
+
+        function iniciarCronometro() {
+            if (rodando === true) return; // Evita que clique várias vezes e acelere o tempo
+            rodando = true;
+            
+            intervaloPomodoro = setInterval(function() {
+                if (tempoRestante > 0) {
+                    tempoRestante--;
+                    atualizarDisplayTimer();
+                } else {
+                    clearInterval(intervaloPomodoro);
+                    rodando = false;
+                    alert("Fim do tempo de foco! Faça uma pausa.");
+                    tempoRestante = 25 * 60;
+                    atualizarDisplayTimer();
+                }
+            }, 1000);
+        }
+
+        function pausarCronometro() {
+            clearInterval(intervaloPomodoro);
+            rodando = false;
+        }
+
+        function resetarCronometro() {
+            clearInterval(intervaloPomodoro);
+            rodando = false;
+            tempoRestante = 25 * 60;
+            atualizarDisplayTimer();
+        }
+
+
+        // --- 3. SCRIPT DA LISTA DE TAREFAS SIMPLIFICADA ---
+        function adicionarTarefa() {
+            let input = document.getElementById('campo-tarefa');
+            let textoTarefa = input.value.trim();
+
+            if (textoTarefa === "") {
+                alert("Por favor, digite alguma tarefa!");
+                return;
+            }
+
+            let ul = document.getElementById('lista-tarefas');
+            
+            // Cria os elementos HTML na hora de forma manual e simples
+            let li = document.createElement('li');
+            let span = document.createElement('span');
+            span.textContent = textoTarefa;
+            
+            let btnDeletar = document.createElement('button');
+            btnDeletar.textContent = "X";
+            btnDeletar.className = "btn-deletar";
+            
+            // Função que remove o item ao clicar no X
+            btnDeletar.onclick = function() {
+                li.remove();
+            };
+
+            // Junta tudo dentro da lista
+            li.appendChild(span);
+            li.appendChild(btnDeletar);
+            ul.appendChild(li);
+
+            // Limpa o campo de texto
+            input.value = "";
+        }
+    </script>
+</body>
+</html>
